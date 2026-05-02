@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cheque Print - Text Only</title>
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 40px 20px;
+        background: linear-gradient(135deg, #e8eef5 0%, #f5f8fc 100%);
+        min-height: 100vh;
+        color: #2c3e50;
+    }
+
+    /* Form styling */
+    .form-container {
+        max-width: 600px;
+        margin: 0 auto 30px auto;
+        background: #ffffff;
+        padding: 30px 35px;
+        border-radius: 8px;
+        box-shadow: 0 2px 12px rgba(30, 60, 120, 0.10);
+        border-top: 4px solid #1a5276;
+    }
+
+    .form-container h2 {
+        margin: 0 0 20px 0;
+        color: #1a5276;
+        font-size: 22px;
+        font-weight: 600;
+        border-bottom: 1px solid #d5e1ed;
+        padding-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .form-container h2::before {
+        content: '🖨';
+        font-size: 24px;
+    }
+
+    /* Printer instructions box */
+    .printer-instructions {
+        background: #eef4fb;
+        border: 1px solid #b8d0e8;
+        border-left: 4px solid #1a5276;
+        border-radius: 6px;
+        padding: 14px 18px;
+        margin-top: 18px;
+        font-size: 13px;
+        color: #2c3e50;
+        line-height: 1.7;
+    }
+
+    .printer-instructions strong {
+        color: #1a5276;
+    }
+
+    .printer-instructions ul {
+        margin: 6px 0 0 0;
+        padding-left: 20px;
+        list-style: none;
+    }
+
+    .printer-instructions ul li {
+        position: relative;
+        padding-left: 22px;
+        margin-bottom: 4px;
+    }
+
+    .printer-instructions ul li::before {
+        content: '▸';
+        position: absolute;
+        left: 0;
+        color: #2980b9;
+        font-weight: 700;
+    }
+
+    label {
+        display: block;
+        margin-top: 14px;
+        font-weight: 500;
+        font-size: 13px;
+        color: #34495e;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    input, select {
+        padding: 10px 12px;
+        width: 100%;
+        margin-top: 5px;
+        border: 1px solid #c8d6e5;
+        border-radius: 4px;
+        font-size: 14px;
+        background: #f8fafc;
+        transition: all 0.2s ease;
+        color: #2c3e50;
+    }
+
+    input:focus, select:focus {
+        outline: none;
+        border-color: #2980b9;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(41, 128, 185, 0.12);
+    }
+
+    input[readonly] {
+        background: #eef2f7;
+        color: #5d6d7e;
+    }
+
+    button {
+        margin-top: 20px;
+        padding: 11px 24px;
+        cursor: pointer;
+        border: none;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        transition: all 0.2s ease;
+    }
+
+    button[onclick="updateCheque()"] {
+        background: #2980b9;
+        color: #ffffff;
+        margin-right: 10px;
+    }
+
+    button[onclick="updateCheque()"]:hover {
+        background: #1a6da0;
+        box-shadow: 0 2px 8px rgba(41, 128, 185, 0.30);
+    }
+
+    button[onclick="window.print()"] {
+        background: #1a5276;
+        color: #ffffff;
+    }
+
+    button[onclick="window.print()"]:hover {
+        background: #12405f;
+        box-shadow: 0 2px 8px rgba(26, 82, 118, 0.30);
+    }
+
+    /* Cheque text container */
+    .cheque {
+        position: relative;
+        box-sizing: border-box;
+        font-size: 12pt;
+        background: none;
+        border: none;
+    }
+
+    /* Text fields positioned for Indian cheque layout */
+    .field {
+        position: absolute;
+        font-size: 12pt;
+        white-space: nowrap;
+    }
+    .date { top: 12mm; right: 15mm; }
+    .payee { top: 28mm; left: 25mm; }
+    .amount-words { top: 38mm; left: 25mm; width: 150mm; }
+    .amount-numbers { top: 38mm; right: 15mm; }
+    .signature { bottom: 15mm; right: 25mm; }
+    .micr { bottom: 5mm; left: 15mm; font-family: 'Courier New', monospace; font-size: 10pt; }
+
+    /* Print settings */
+    @page {
+        size: A4;
+        margin: 0;
+    }
+    @media print {
+        body {
+            margin: 0;
+            padding: 0;
+            background: white;
+        }
+        .form-container {
+            display: none !important;
+        }
+        .cheque {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: auto !important;
+            transform: none !important;
+            background: white !important;
+            border: none !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .field {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>Cheque Printing (Text Only)</h2>
+    <label>Payee Name: <input type="text" id="payeeInput"></label>
+    <label>Amount in Words: <input type="text" id="amountWordsInput" readonly></label>
+    <label>Amount in Numbers: <input type="text" id="amountNumbersInput"></label>
+    <label>Date: <input type="date" id="dateInput"></label>
+    <label>MICR Line: <input type="text" id="micrInput" placeholder="XXXX XXXXX XXXXXXXX"></label>
+    <label>Printer Mode:
+        <select id="printerMode">
+            <option value="system">System Default Printer</option>
+            <option value="canon">Canon M240 (Top-Right)</option>
+            <option value="hp">HP LaserJet Pro (Top-Right)</option>
+        </select>
+    </label>
+    <label>Cheque Width (mm): <input type="number" id="widthInput" value="200"></label>
+    <label>Cheque Height (mm): <input type="number" id="heightInput" value="90"></label>
+    <button onclick="updateCheque()">Preview</button>
+    <button onclick="window.print()">Print</button>
+
+    <div class="printer-instructions">
+        <strong>📄 How to Load Cheque in Printer</strong>
+        <ul>
+            <li>Place cheque at the <strong>top-right corner</strong> of the feed area.</li>
+            <li><strong>Front side up</strong> — printed side facing you.</li>
+            <li><strong>Top edge first</strong> into the printer.</li>
+        </ul>
+    </div>
+</div>
+
+<div class="cheque" id="cheque">
+    <div class="field date" id="dateField"></div>
+    <div class="field payee" id="payeeField"></div>
+    <div class="field amount-words" id="amountWordsField"></div>
+    <div class="field amount-numbers" id="amountNumbersField"></div>
+    <div class="field signature" id="signatureField"></div>
+    <div class="field micr" id="micrField"></div>
+</div>
+
+<script>
+// Number to words converter (Indian system)
+function numberToWords(num) {
+    if (isNaN(num) || num === '') return '';
+    num = parseFloat(num);
+    if (num === 0) return 'Zero Rupees Only';
+    
+    const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+                  'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 
+                  'Seventeen', 'Eighteen', 'Nineteen'];
+    const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    
+    let result = '';
+    let rupees = Math.floor(num);
+    let paise = Math.round((num - Math.floor(num)) * 100);
+    
+    if (rupees >= 10000000) {
+        result += convertTwoDigits(Math.floor(rupees / 10000000)) + ' Crore ';
+        rupees %= 10000000;
+    }
+    if (rupees >= 100000) {
+        result += convertTwoDigits(Math.floor(rupees / 100000)) + ' Lakh ';
+        rupees %= 100000;
+    }
+    if (rupees >= 1000) {
+        result += convertTwoDigits(Math.floor(rupees / 1000)) + ' Thousand ';
+        rupees %= 1000;
+    }
+    if (rupees >= 100) {
+        result += convertTwoDigits(Math.floor(rupees / 100)) + ' Hundred ';
+        rupees %= 100;
+    }
+    if (rupees > 0) {
+        result += convertTwoDigits(rupees) + ' ';
+    }
+    
+    result += 'Rupees';
+    
+    if (paise > 0) {
+        result += ' and ' + convertTwoDigits(paise) + ' Paise';
+    }
+    
+    result += ' Only';
+    return result.trim();
+}
+
+function convertTwoDigits(n) {
+    const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+                  'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 
+                  'Seventeen', 'Eighteen', 'Nineteen'];
+    const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    
+    if (n === 0) return '';
+    if (n < 20) return ones[n];
+    return tens[Math.floor(n / 10)] + (n % 10 > 0 ? ' ' + ones[n % 10] : '');
+}
+
+// Auto-convert amount to words on input
+document.addEventListener('DOMContentLoaded', function() {
+    const amountNumbersInput = document.getElementById('amountNumbersInput');
+    const amountWordsInput = document.getElementById('amountWordsInput');
+    
+    amountNumbersInput.addEventListener('input', function() {
+        const words = numberToWords(this.value);
+        amountWordsInput.value = words;
+    });
+});
+
+function updateCheque() {
+    // Get input values
+    const payee = document.getElementById('payeeInput').value;
+    const amountWords = document.getElementById('amountWordsInput').value;
+    const amountNumbers = document.getElementById('amountNumbersInput').value;
+    const date = document.getElementById('dateInput').value;
+    const micr = document.getElementById('micrInput').value;
+    const width = document.getElementById('widthInput').value;
+    const height = document.getElementById('heightInput').value;
+    const printerMode = document.getElementById('printerMode').value;
+
+    // Update cheque fields
+    document.getElementById('payeeField').textContent = payee;
+    document.getElementById('amountWordsField').textContent = amountWords;
+    document.getElementById('amountNumbersField').textContent = amountNumbers;
+
+    // Format date as D D M M Y Y Y Y
+    if (date) {
+        const parts = date.split('-');
+        const year = parts[0];
+        const month = parts[1];
+        const day = parts[2];
+        document.getElementById('dateField').textContent = `${day[0]} ${day[1]} ${month[0]} ${month[1]} ${year[0]} ${year[1]} ${year[2]} ${year[3]}`;
+    } else {
+        document.getElementById('dateField').textContent = '';
+    }
+
+    document.getElementById('micrField').textContent = micr;
+
+    // Update cheque size
+    const cheque = document.getElementById('cheque');
+    cheque.style.width = width + 'mm';
+    cheque.style.height = height + 'mm';
+
+    // Position cheque top-right for all printers, with slight offset differences
+    cheque.style.position = 'fixed';
+    cheque.style.top = '0';
+    cheque.style.right = '0';
+
+    if (printerMode === 'canon') {
+        cheque.style.transform = 'translate(-10mm, 10mm)'; // Canon M240 offset
+    } else if (printerMode === 'hp') {
+        cheque.style.transform = 'translate(-8mm, 8mm)'; // HP LaserJet Pro offset
+    } else if (printerMode === 'system') {
+        cheque.style.transform = 'translate(0, 0)'; // System default - no offset
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ChequeShield - Professional Cheque Printing Software</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#008080",
+                        "text-main": "#333333",
+                        "background-light": "#FFFFFF",
+                        "neutral-surface": "#F8FAFA",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        body {
+            font-family: 'Public Sans', sans-serif;
+            color: #333333;
+        }
+        .text-primary { color: #008080; }
+        .bg-primary { background-color: #008080; }
+        .border-primary { border-color: #008080; }
+    </style>
+<style data-purpose="nav-header">
+    .nav-header {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .nav-brand {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      text-decoration: none;
+      letter-spacing: -0.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .nav-brand span {
+      color: #1e40af;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #475569;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: color 0.15s ease, background-color 0.15s ease;
+      white-space: nowrap;
+      position: relative;
+    }
+    .nav-link:hover {
+      color: #0f172a;
+      background-color: #f1f5f9;
+    }
+    .nav-link.nav-active {
+      color: #1e40af;
+      font-weight: 600;
+    }
+    .nav-link.nav-active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 14px;
+      right: 14px;
+      height: 2px;
+      background: #1e40af;
+      border-radius: 1px;
+    }
+    .nav-login-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #1e40af;
+      border: none;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .nav-login-btn:hover {
+      background: #1e3a8a;
+      box-shadow: 0 2px 8px rgba(30, 64, 175, 0.3);
+    }
+    .nav-whatsapp-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #25d366;
+      border: none;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .nav-whatsapp-btn:hover {
+      background: #1ebe5d;
+      box-shadow: 0 2px 8px rgba(37, 211, 102, 0.3);
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 40px;
+      height: 40px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      border-radius: 8px;
+      transition: background-color 0.15s ease;
+      gap: 5px;
+    }
+    .nav-hamburger:hover {
+      background-color: #f1f5f9;
+    }
+    .nav-hamburger-line {
+      width: 22px;
+      height: 2px;
+      background: #0f172a;
+      border-radius: 2px;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .nav-hamburger.is-active .nav-hamburger-line:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+    .nav-hamburger.is-active .nav-hamburger-line:nth-child(2) {
+      opacity: 0;
+    }
+    .nav-hamburger.is-active .nav-hamburger-line:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+    .nav-mobile-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 150;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .nav-mobile-overlay.is-visible {
+      opacity: 1;
+    }
+    .nav-mobile-drawer {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 85vw;
+      background: #ffffff;
+      z-index: 200;
+      transform: translateX(-100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      padding: 24px 16px;
+      overflow-y: auto;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .nav-mobile-drawer.is-open {
+      transform: translateX(0);
+    }
+    .nav-mobile-drawer .drawer-link {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #475569;
+      text-decoration: none;
+      border-radius: 10px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .nav-mobile-drawer .drawer-link:hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .nav-mobile-drawer .drawer-link.drawer-active {
+      background-color: #eff6ff;
+      color: #1e40af;
+      font-weight: 600;
+    }
+    .nav-mobile-drawer .drawer-login {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #1e40af;
+      border-radius: 10px;
+      text-decoration: none;
+      margin-top: 8px;
+    }
+    .nav-mobile-drawer .drawer-whatsapp {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #25d366;
+      border-radius: 10px;
+      text-decoration: none;
+    }
+    .nav-mobile-drawer .drawer-whatsapp svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+      .nav-whatsapp-btn {
+        display: none;
+      }
+      .nav-hamburger {
+        display: flex;
+      }
+      .nav-mobile-overlay {
+        display: block;
+      }
+      .nav-mobile-drawer {
+        display: flex;
+      }
+      .nav-container {
+        padding: 0 16px;
+      }
+      .nav-brand {
+        font-size: 18px;
+      }
+      .nav-login-btn {
+        padding: 7px 16px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-background-light text-text-main antialiased font-display">
+<div class="relative flex min-h-screen flex-col overflow-x-hidden">
+<!-- BEGIN: Modern Minimal Navbar -->
+<header class="nav-header">
+  <nav class="nav-container" aria-label="Main navigation">
+    <!-- Brand -->
+    <a href="index.html" class="nav-brand">Cheque<span>Shield</span></a>
+
+    <!-- Desktop Nav Links -->
+    <ul class="nav-links">
+      <li><a href="index.html" class="nav-link">Cheque Shield</a></li>
+      <li><a href="code9.html" class="nav-link">Stop Cheque Bounce</a></li>
+      <li><a href="perfect.html" class="nav-link">Fix Cheques Fast</a></li>
+      <li><a href="index.html" class="nav-link">Cheque Protection</a></li>
+      <li><a href="code7.html" class="nav-link">Cheque Safe</a></li>
+      <li><a href="coode 3.html" class="nav-link nav-active" aria-current="page">Zero Error Cheques</a></li>
+    </ul>
+
+    <!-- Right side -->
+    <div class="nav-right">
+      <a href="https://wa.me/918225998112" target="_blank" class="nav-whatsapp-btn" aria-label="WhatsApp Support" title="WhatsApp Support">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp Support
+      </a>
+      <a href="me.html" class="nav-login-btn" aria-label="Free Demo">Free Demo</a>
+      <!-- Hamburger (mobile only) -->
+      <button class="nav-hamburger" id="hamburger-btn" aria-label="Open menu" aria-expanded="false">
+        <span class="nav-hamburger-line"></span>
+        <span class="nav-hamburger-line"></span>
+        <span class="nav-hamburger-line"></span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<!-- Mobile Overlay -->
+<div class="nav-mobile-overlay" id="mobile-overlay"></div>
+
+<!-- Mobile Drawer -->
+<div class="nav-mobile-drawer" id="mobile-drawer" aria-hidden="true">
+  <a href="index.html" class="drawer-link">Cheque Shield</a>
+  <a href="code9.html" class="drawer-link">Stop Cheque Bounce</a>
+  <a href="perfect.html" class="drawer-link">Fix Cheques Fast</a>
+  <a href="index.html" class="drawer-link">Cheque Protection</a>
+  <a href="code7.html" class="drawer-link">Cheque Safe</a>
+  <a href="coode 3.html" class="drawer-link drawer-active" aria-current="page">Zero Error Cheques</a>
+  <a href="me.html" class="drawer-login">Free Demo</a>
+  <a href="https://wa.me/918225998112" target="_blank" class="drawer-whatsapp">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    WhatsApp
+  </a>
+</div>
+<!-- END: Modern Minimal Navbar -->
+<main class="flex-1 pt-16">
+<section class="relative py-16 lg:py-24 overflow-hidden bg-white">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex flex-col lg:flex-row items-center gap-12">
+<div class="flex-1 text-center lg:text-left">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-6">
+<span class="material-symbols-outlined text-sm">verified_user</span>
+                    CTS-2010 Compliant
+                </div>
+<h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight mb-6">
+                    Print Cheques Right — Prevent <span class="text-primary">Dishonour &amp; Section-138 Risk</span>
+</h1>
+<p class="text-lg text-slate-600 mb-8 max-w-2xl mx-auto lg:mx-0">
+                    ChequeShield: Offline-first cheque printing for CAs, Tally partners and NBFCs. Calibrate once — print forever.
+                </p>
+<div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+<button class="h-12 px-8 rounded-lg bg-primary text-white font-bold text-lg shadow-xl shadow-teal-900/10 hover:brightness-110 transition-all">
+                        Download Free Trial
+                    </button>
+<button class="h-12 px-8 rounded-lg border-2 border-slate-200 text-text-main font-bold text-lg hover:bg-slate-50 transition-all">
+                        Book 10-min Demo
+                    </button>
+</div>
+<p class="mt-6 text-sm italic text-slate-500">चेक प्रिंटिंग सॉफ्टवेयर - विश्वसनीय और सुरक्षित</p>
+</div>
+<div class="flex-1 w-full max-w-xl">
+<div class="relative group">
+<div class="absolute -inset-1 bg-gradient-to-r from-primary to-teal-400 rounded-xl blur opacity-20 group-hover:opacity-30 transition duration-1000"></div>
+<div class="relative bg-white rounded-xl border border-slate-200 shadow-2xl overflow-hidden aspect-video">
+<div class="w-full h-full bg-slate-50 flex items-center justify-center">
+<span class="material-symbols-outlined text-8xl text-primary/20">print_connect</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<div class="py-12 border-y border-slate-100 bg-neutral-surface">
+<div class="max-w-7xl mx-auto px-4">
+<p class="text-center text-sm font-semibold uppercase tracking-widest text-slate-500 mb-8">Trusted by Professionals at leading financial institutions</p>
+<div class="flex flex-wrap justify-center items-center gap-8 md:gap-16 opacity-70 grayscale">
+<div class="flex items-center gap-2 font-bold text-2xl text-slate-400">SBI</div>
+<div class="flex items-center gap-2 font-bold text-2xl text-slate-400">HDFC BANK</div>
+<div class="flex items-center gap-2 font-bold text-2xl text-slate-400">ICICI</div>
+<div class="flex items-center gap-2 font-bold text-2xl text-slate-400">AXIS BANK</div>
+<div class="flex items-center gap-2 font-bold text-2xl text-slate-400">YES BANK</div>
+</div>
+</div>
+</div>
+<section class="py-20 bg-white">
+<div class="max-w-7xl mx-auto px-4">
+<div class="text-center mb-16">
+<h2 class="text-3xl font-bold mb-4">The Cost of a Single Mistake</h2>
+<p class="text-slate-600">Understanding the NI Act Section 138 Legal Timeline</p>
+</div>
+<div class="relative">
+<div class="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-slate-100 -translate-y-1/2"></div>
+<div class="grid md:grid-cols-3 gap-8 relative">
+<div class="bg-white p-8 rounded-xl border border-slate-200 relative shadow-sm">
+<div class="w-12 h-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center font-bold mb-4 mx-auto md:mx-0">1</div>
+<h4 class="font-bold text-xl mb-2">Day 0: Cheque Bounce</h4>
+<p class="text-sm text-slate-600">Cheque returned by bank with 'Insufficient Funds' or 'Account Closed' memo.</p>
+</div>
+<div class="bg-white p-8 rounded-xl border border-slate-200 relative shadow-sm">
+<div class="w-12 h-12 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center font-bold mb-4 mx-auto md:mx-0">2</div>
+<h4 class="font-bold text-xl mb-2">Day 1-30: Legal Notice</h4>
+<p class="text-sm text-slate-600">Demand notice must be sent to the drawer within 30 days of receiving the memo.</p>
+</div>
+<div class="bg-white p-8 rounded-xl border border-slate-200 relative shadow-sm">
+<div class="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold mb-4 mx-auto md:mx-0">3</div>
+<h4 class="font-bold text-xl mb-2">Day 45+: File Complaint</h4>
+<p class="text-sm text-slate-600">If payment isn't made within 15 days of notice, file a complaint in court within 30 days.</p>
+</div>
+</div>
+</div>
+<p class="text-center mt-12 text-slate-500 font-medium italic">Avoid legal hassles with precision-aligned CTS-2010 cheque printing.</p>
+</div>
+</section>
+<section class="py-20 bg-neutral-surface">
+<div class="max-w-7xl mx-auto px-4">
+<h2 class="text-3xl font-bold text-center mb-12">Engineered for Accuracy</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 auto-rows-[200px]">
+<div class="md:col-span-2 md:row-span-2 bg-primary rounded-2xl p-8 text-white flex flex-col justify-end relative overflow-hidden">
+<span class="material-symbols-outlined absolute top-8 right-8 text-8xl opacity-10">layers</span>
+<h3 class="text-2xl font-bold mb-2">Bulk PPS Automation</h3>
+<p class="text-teal-50 opacity-90">Automatically generate Positive Pay System (PPS) files for HDFC, ICICI, SBI, and more. Upload thousands of records in seconds.</p>
+</div>
+<div class="bg-white rounded-2xl p-6 border border-slate-200 flex flex-col justify-between hover:border-primary transition-colors group">
+<span class="material-symbols-outlined text-primary text-3xl">verified</span>
+<div>
+<h3 class="font-bold mb-1">CTS-2010 Alignment</h3>
+<p class="text-xs text-slate-500">Perfect MICR &amp; amount alignment every time.</p>
+</div>
+</div>
+<div class="bg-white rounded-2xl p-6 border border-slate-200 flex flex-col justify-between hover:border-primary transition-colors group">
+<span class="material-symbols-outlined text-primary text-3xl">cloud_off</span>
+<div>
+<h3 class="font-bold mb-1">Offline-First</h3>
+<p class="text-xs text-slate-500">Your data never leaves your premises.</p>
+</div>
+</div>
+<div class="md:col-span-2 bg-white rounded-2xl p-8 border border-slate-200 flex items-center gap-6 hover:border-primary transition-colors group">
+<span class="material-symbols-outlined text-primary text-5xl">account_balance</span>
+<div>
+<h3 class="text-xl font-bold mb-1">100+ Bank Templates</h3>
+<p class="text-sm text-slate-500">Calibrated layouts for all major national and private banks.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="py-20 bg-white">
+<div class="max-w-7xl mx-auto px-4">
+<h2 class="text-3xl font-bold text-center mb-16">Solutions for Your Practice</h2>
+<div class="grid md:grid-cols-3 gap-8">
+<div class="group p-8 rounded-2xl bg-white border border-slate-200 hover:border-primary transition-all shadow-sm">
+<div class="w-14 h-14 rounded-xl bg-slate-50 flex items-center justify-center mb-6 group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-3xl">business</span>
+</div>
+<h3 class="text-xl font-bold mb-4">For NBFCs</h3>
+<p class="text-slate-600 mb-6 text-sm">Automate loan disbursements and repayment handling with high-volume printing capabilities and PPS integration.</p>
+<button class="flex items-center gap-2 text-primary font-bold hover:gap-3 transition-all">
+                    Learn More <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+<div class="group p-8 rounded-2xl bg-white border border-slate-200 hover:border-primary transition-all shadow-sm">
+<div class="w-14 h-14 rounded-xl bg-slate-50 flex items-center justify-center mb-6 group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-3xl">history_edu</span>
+</div>
+<h3 class="text-xl font-bold mb-4">For CAs</h3>
+<p class="text-slate-600 mb-6 text-sm">Manage multiple client accounts and automate their compliance checks with a single, secure software license.</p>
+<button class="flex items-center gap-2 text-primary font-bold hover:gap-3 transition-all">
+                    Learn More <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+<div class="group p-8 rounded-2xl bg-white border border-slate-200 hover:border-primary transition-all shadow-sm">
+<div class="w-14 h-14 rounded-xl bg-slate-50 flex items-center justify-center mb-6 group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined text-3xl">handshake</span>
+</div>
+<h3 class="text-xl font-bold mb-4">For Tally Partners</h3>
+<p class="text-slate-600 mb-6 text-sm">Provide your customers with the best-in-class Tally Add-on for seamless cheque printing from Tally.ERP9 / Prime.</p>
+<button class="flex items-center gap-2 text-primary font-bold hover:gap-3 transition-all">
+                    Learn More <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<footer class="bg-neutral-surface border-t border-slate-200 pt-16 pb-8">
+<div class="max-w-7xl mx-auto px-4">
+<div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-12 mb-12">
+<div class="col-span-2 lg:col-span-1">
+<div class="flex items-center gap-2 mb-6">
+<span class="material-symbols-outlined text-primary text-2xl">account_balance_wallet</span>
+<span class="text-lg font-bold tracking-tight text-text-main">ChequeShield</span>
+</div>
+<p class="text-xs text-slate-500 leading-relaxed">
+                    Leading provider of compliant financial document printing solutions. Serving over 5,000+ businesses across India.
+                </p>
+</div>
+<div>
+<h5 class="font-bold text-sm mb-6 uppercase tracking-widest text-slate-500">Product</h5>
+<ul class="space-y-4">
+<li><a class="text-sm text-slate-600 hover:text-primary transition-colors" href="#">Download Free Trial</a></li>
+<li><a class="text-sm text-slate-600 hover:text-primary transition-colors" href="#">Bulk Printing</a></li>
+<li><a class="text-sm text-slate-600 hover:text-primary transition-colors" href="#">Tally Add-on</a></li>
+<li><a class="text-sm text-slate-600 hover:text-primary transition-colors" href="#">PPS Automation</a></li>
+</ul>
+</div>
+<div>
+<h5 class="font-bold text-sm mb-6 uppercase tracking-widest text-slate-500">Legal Support</h5>
+<ul class="space-y-4">
+<li><a class="text-sm text-slate-600 hover:text-primary transition-colors" href="#">Section 138 Defense</a></li>
+<li><a class="text-sm text-slate-600 hover:text-primary transition-colors" href="#">Compliance Guide</a></li>
+<li><a class="text-sm text-slate-600 hover:text-primary transition-colors" href="#">NI Act Updates</a></li>
+</ul>
+</div>
+<div>
+<h5 class="font-bold text-sm mb-6 uppercase tracking-widest text-slate-500">Company</h5>
+<ul class="space-y-4">
+<li><a class="text-sm text-slate-600 hover:text-primary transition-colors" href="#">About Us</a></li>
+<li><a class="text-sm text-slate-600 hover:text-primary transition-colors" href="#">Privacy Policy</a></li>
+<li><a class="text-sm text-slate-600 hover:text-primary transition-colors" href="#">Contact Sales</a></li>
+</ul>
+</div>
+<div class="col-span-2 md:col-span-1">
+<h5 class="font-bold text-sm mb-6 uppercase tracking-widest text-slate-500">Search Keywords</h5>
+<div class="flex flex-wrap gap-2">
+<span class="px-2 py-1 rounded bg-slate-200 text-[10px] text-slate-600">चेक प्रिंटिंग</span>
+<span class="px-2 py-1 rounded bg-slate-200 text-[10px] text-slate-600">Cheque Printing India</span>
+<span class="px-2 py-1 rounded bg-slate-200 text-[10px] text-slate-600">Tally Prime Addon</span>
+<span class="px-2 py-1 rounded bg-slate-200 text-[10px] text-slate-600">NBFC Software</span>
+</div>
+</div>
+</div>
+<div class="pt-8 border-t border-slate-200 flex flex-col md:flex-row items-center justify-between gap-4">
+<p class="text-xs text-slate-500">© 2024 ChequeShield. All rights reserved. Precision in Every Print.</p>
+<div class="flex items-center gap-6">
+<a class="text-slate-400 hover:text-primary transition-colors" href="#"><span class="material-symbols-outlined text-xl">share</span></a>
+<a class="text-slate-400 hover:text-primary transition-colors" href="#"><span class="material-symbols-outlined text-xl">mail</span></a>
+</div>
+</div>
+</div>
+</footer>
+
+</main>
+</div>
+<!-- END: Main wrapper -->
+
+<script>
+  // Mobile navigation drawer
+  var hamburger = document.getElementById('hamburger-btn');
+  var drawer = document.getElementById('mobile-drawer');
+  var overlay = document.getElementById('mobile-overlay');
+
+  function openDrawer() {
+    if (hamburger && drawer && overlay) {
+      hamburger.classList.add('is-active');
+      hamburger.setAttribute('aria-expanded', 'true');
+      drawer.classList.add('is-open');
+      drawer.setAttribute('aria-hidden', 'false');
+      overlay.classList.add('is-visible');
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  function closeDrawer() {
+    if (hamburger && drawer && overlay) {
+      hamburger.classList.remove('is-active');
+      hamburger.setAttribute('aria-expanded', 'false');
+      drawer.classList.remove('is-open');
+      drawer.setAttribute('aria-hidden', 'true');
+      overlay.classList.remove('is-visible');
+      document.body.style.overflow = '';
+    }
+  }
+
+  if (hamburger) {
+    hamburger.addEventListener('click', function() {
+      if (drawer.classList.contains('is-open')) {
+        closeDrawer();
+      } else {
+        openDrawer();
+      }
+    });
+  }
+
+  if (overlay) {
+    overlay.addEventListener('click', closeDrawer);
+  }
+
+  // Close drawer on link click
+  if (drawer) {
+    var drawerLinks = drawer.querySelectorAll('.drawer-link, .drawer-login');
+    drawerLinks.forEach(function(link) {
+      link.addEventListener('click', closeDrawer);
+    });
+  }
+
+  // Close on Escape key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeDrawer();
+    }
+  });
+</script>
+
+</body></html>
